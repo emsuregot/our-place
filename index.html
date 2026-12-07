@@ -50,6 +50,46 @@ select{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid va
 .done{text-decoration:line-through;color:var(--soft)}
 #days{font:2rem Georgia,serif;color:var(--rose);margin:4px 0}
 #drawn{font:italic 1.15rem Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere}
+#scene{position:relative;margin-bottom:14px;border-radius:18px;overflow:hidden;border:1px solid var(--line);cursor:pointer;padding:0;width:100%;background:none;display:block;color:var(--ink)}
+#scene svg{display:block;width:100%}
+#place{position:absolute;top:8px;left:10px;font-size:.8rem;background:#fffdf9d9;padding:2px 10px;border-radius:99px}
+.sky{fill:#cfe8f5}.night .sky{fill:#3d3a66}.sun{fill:#ffd36b}.night .sun{fill:#fff4cf}
+.star{fill:#fff;opacity:0}.night .star{animation:twinkle 2s ease-in-out infinite}
+.cloud{fill:#fff;opacity:.85;animation:drift 26s linear infinite}.night .cloud{opacity:.25}
+.smoke{fill:#fff;animation:smoke 3s ease-out infinite;opacity:0}
+.breathe{animation:breathe 3s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom}
+.wag{animation:wag .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:left bottom}
+.hop{animation:hop 2.4s ease-in-out infinite}
+.zz{font:600 12px Georgia,serif;fill:var(--ink);animation:smoke 3s ease-out infinite;opacity:0}.night .zz{fill:#fff}
+.wave{animation:wave 3s ease-in-out infinite alternate}
+@keyframes twinkle{50%{opacity:1}}
+@keyframes drift{from{transform:translateX(-90px)}to{transform:translateX(390px)}}
+@keyframes smoke{20%{opacity:.9}to{opacity:0;transform:translate(8px,-24px)}}
+@keyframes breathe{50%{transform:scale(1.03,1.09)}}
+@keyframes wag{from{transform:rotate(-18deg)}to{transform:rotate(22deg)}}
+@keyframes hop{0%,60%,100%{transform:translateY(0)}75%{transform:translateY(-16px)}}
+@keyframes wave{to{transform:translateX(-24px)}}
+#env{position:relative;width:200px;height:120px;margin:84px auto 18px;perspective:500px;animation:bob 2.5s ease-in-out infinite}
+#env div{position:absolute;inset:0;border-radius:10px}
+#env .back{background:#e79aac}
+#env .note{inset:10px 14px;background:#fff;transition:transform .7s .6s}
+#env .front{background:#f4b9c6;clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%)}
+#env .flap{background:#eca8b8;clip-path:polygon(0 0,100% 0,50% 58%);transform-origin:top;transition:transform .6s,z-index 0s .3s;z-index:3}
+#env .seal{inset:48px auto auto 86px;width:28px;color:var(--rose);font-size:1.7rem;text-align:center;z-index:4;transition:opacity .2s}
+.go #env .flap{transform:rotateX(180deg);z-index:0}
+.go #env .note{transform:translateY(-52px)}
+.go #env .seal{opacity:0}
+#paper{font-family:Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere;background:repeating-linear-gradient(var(--card) 0 27px,var(--line) 27px 28px);line-height:28px;background-origin:content-box;opacity:0;transform:translateY(-20px) scale(.96)}
+.go #paper{opacity:1;transform:none;transition:.7s 1.2s}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.pop{position:fixed;pointer-events:none;color:var(--rose);animation:pop 1.1s ease-out forwards;z-index:3}
+@keyframes pop{to{transform:translate(var(--x),-80px);opacity:0}}
+.grid>*,#list>*{animation:rise .5s ease-out backwards}
+@keyframes rise{from{opacity:0;translate:0 14px}}
+#toggle{position:fixed;top:10px;right:10px;z-index:1;margin:0;padding:6px 12px;font-size:.85rem;background:var(--card)}
+#music:has(#yt:empty),#music:has(#yt[hidden]){display:none}
+main{padding-top:56px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -73,7 +113,8 @@ select{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid va
   </section>
 
   <div id="app" hidden>
-    <div id="music" class="card"><div id="yt"></div><button id="toggle" class="ghost">▶ Play our song</button></div>
+    <button id="scene" aria-label="Our cosy scene. Tap to visit another place"><svg viewBox="0 0 360 200" aria-hidden="true"><rect class="sky" width="360" height="200"/><circle class="star" cx="40" cy="50" r="1.6" style="animation-delay:0s"/><circle class="star" cx="90" cy="22" r="1.6" style="animation-delay:0.6s"/><circle class="star" cx="150" cy="40" r="1.6" style="animation-delay:1.1s"/><circle class="star" cx="205" cy="18" r="1.6" style="animation-delay:0.3s"/><circle class="star" cx="250" cy="60" r="1.6" style="animation-delay:1.5s"/><circle class="star" cx="340" cy="30" r="1.6" style="animation-delay:0.9s"/><circle class="sun" cx="308" cy="40" r="20"/><g class="cloud"><ellipse cx="30" cy="45" rx="30" ry="12"/><circle cx="26" cy="38" r="14"/></g><g class="cloud" style="animation-delay:-13s"><ellipse cx="30" cy="70" rx="24" ry="9"/><circle cx="36" cy="64" r="11"/></g><g class="land"><path d="M0 150q90-60 190-15t170-20v105H0z" fill="#a9d18e"/><circle class="smoke" cx="146" cy="68" r="6"/><circle class="smoke" cx="146" cy="68" r="5" style="animation-delay:1.5s"/><path d="M140 74h12v22h-12z" fill="#9c5b50"/><path d="M104 104h62v42h-62z" fill="#ffe3c4"/><path d="M96 106l39-32 39 32z" fill="#c8606f"/><path d="M127 122h16v24h-16z" fill="#8c5b3b"/><path d="M110 114h12v12h-12zM148 114h12v12h-12z" fill="#ffd36b"/><path d="M300 100v40" stroke="#8c5b3b" stroke-width="7"/><circle cx="300" cy="92" r="24" fill="#6fae6a"/><path d="M0 170q180-30 360 0v50H0z" fill="#8cc474"/></g><g class="land" hidden style="display:none"><path d="M0 115h360v105H0z" fill="#5fb7c9"/><path class="wave" d="M-10 132q15-9 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0" fill="none" stroke="#fff" stroke-width="3"/><path d="M0 168q120-30 360-5v57H0z" fill="#f4d9a0"/><path d="M312 180q-2-50-18-82" fill="none" stroke="#9c6b43" stroke-width="8"/><path d="M294 98q-30-14-48 8 25-8 48-8zm0 0q-10-32-40-28 25 6 40 28zm0 0q18-30 46-18-28 0-46 18zm0 0q32-4 40 24-17-19-40-24z" fill="#4f9d63" stroke="#4f9d63" stroke-width="6"/></g><g class="land" hidden style="display:none"><path d="M0 170l90-100 60 66 65-86 145 130v40H0z" fill="#8f93bd"/><path d="M70 92l20-22 20 22-12-5-8 8-8-8zM194 78l21-28 29 26-16-4-10 9-10-10z" fill="#fff"/><path d="M0 165q180-35 360 0v55H0z" fill="#7fb77e"/><path d="M22 168l16-44 16 44zM310 166l18-50 18 50z" fill="#3f7d5a"/></g><g transform="translate(52,150)"><g class="breathe"><ellipse cx="30" cy="18" rx="30" ry="17" fill="#f2a65a"/><path d="M45 4l3-13 9 9zM62 0l10-9 2 14z" fill="#f2a65a"/><circle cx="59" cy="13" r="15" fill="#f6b36b"/><path d="M50 13q4 4 8 0M62 13q4 4 8 0M57 20q3 3 6 0" fill="none" stroke="#5a3423" stroke-width="1.6" stroke-linecap="round"/><path d="M4 22q-4 16 26 12" fill="none" stroke="#d98a42" stroke-width="7" stroke-linecap="round"/></g><text class="zz" x="76" y="-4">z</text><text class="zz" x="85" y="-14" style="animation-delay:1.4s">z</text></g><g transform="translate(180,140)"><g class="hop"><ellipse cx="8" cy="6" rx="4" ry="13" fill="#fff"/><ellipse cx="18" cy="6" rx="4" ry="13" fill="#fff"/><ellipse cx="8" cy="7" rx="1.6" ry="8" fill="#f4b9c6"/><ellipse cx="18" cy="7" rx="1.6" ry="8" fill="#f4b9c6"/><ellipse cx="13" cy="34" rx="13" ry="11" fill="#fff"/><circle cx="13" cy="21" r="10" fill="#fff"/><circle cx="9.5" cy="20" r="1.5" fill="#3b2430"/><circle cx="16.5" cy="20" r="1.5" fill="#3b2430"/><circle cx="13" cy="24" r="1.4" fill="#ef7f95"/></g></g><g transform="translate(262,128)"><path class="wag" d="M42 40q14-2 16-18" fill="none" stroke="#a9744f" stroke-width="7" stroke-linecap="round"/><ellipse cx="26" cy="42" rx="20" ry="18" fill="#c08a60"/><circle cx="18" cy="18" r="17" fill="#cf9a70"/><ellipse cx="2" cy="18" rx="6" ry="13" fill="#8c5b3b"/><ellipse cx="34" cy="18" rx="6" ry="13" fill="#8c5b3b"/><circle cx="12" cy="15" r="2.2" fill="#3b2430"/><circle cx="24" cy="15" r="2.2" fill="#3b2430"/><ellipse cx="18" cy="23" rx="3.5" ry="2.6" fill="#3b2430"/><path d="M15 28q3 8 6 0z" fill="#ef7f95"/><path d="M14 52v8M34 52v8" stroke="#a9744f" stroke-width="7" stroke-linecap="round"/></g></svg><span id="place">Our little home</span></button>
+    <button id="toggle" class="ghost">▶ Play our song</button>
     <nav class="tabs">
       <button data-tab="letters">Letters</button>
       <button data-tab="photos" class="ghost">Photos</button>
@@ -82,13 +123,20 @@ select{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid va
     </nav>
 
     <section id="letters">
-      <div class="card">
+      <div id="latest">
+        <h2 id="latestHead" style="text-align:center"></h2>
+        <div id="env" aria-hidden="true"><div class="back"></div><div class="note"></div><div class="front"></div><div class="flap"></div><div class="seal">♥</div></div>
+        <div id="paper" class="card"></div>
+      </div>
+      <p style="text-align:center;margin:0 0 18px"><button id="write">✍️ Write a letter</button></p>
+      <div class="card" id="form" hidden>
         <h2 id="writeTo"></h2>
         <label for="title">Title</label><input id="title" maxlength="80" list="openwhen" placeholder="Open when you miss me">
         <datalist id="openwhen"><option value="Open when you miss me"><option value="Open when you can't sleep"><option value="Open when you're sad"><option value="Open when we've had a fight"></datalist>
         <label for="text">Letter</label><textarea id="text"></textarea>
         <button id="send">Seal and send</button>
       </div>
+      <h2>All our letters</h2>
       <div id="list"></div>
     </section>
 
@@ -114,8 +162,7 @@ select{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid va
       <div class="card">
         <h2>Us, so far</h2>
         <div id="days"></div>
-        <label for="since">We've been together since</label><input id="since" type="date">
-        <button id="saveSince">Save date</button>
+        <p>Together since 31 March 2026</p>
       </div>
       <div class="card">
         <h2>Love jar 🫙</h2>
@@ -144,6 +191,7 @@ select{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid va
       <input id="link" readonly hidden>
       <br><button id="logout" class="ghost">Sign out on this device</button>
     </section>
+    <div id="music" class="card"><div id="yt"></div></div>
   </div>
 </main>
 <div id="msg" role="status" hidden></div>
@@ -210,6 +258,10 @@ async function showLetters() {
     return b;
   }));
   if (!letters.length) $('list').textContent = 'No letters yet. Write the first one.';
+  const l = letters.find(x => x.from === other());
+  $('latestHead').textContent = l ? `A letter from ${name(l.from)}` : `No letter from ${name(other())} yet`;
+  $('paper').textContent = l ? `${l.title || 'A letter'}\n\n${l.text}\n\n♥ ${name(l.from)}, ${when(l.at)}` : 'Write one first, and maybe one will come back.';
+  openEnvelope();
 }
 
 const urls = {};
@@ -269,11 +321,35 @@ async function guard(btn, fn) {
   btn.disabled = false;
 }
 
+// opens only once the welcome screen is out of the way
+function openEnvelope() {
+  if ($('party').hidden && $('paper').textContent) requestAnimationFrame(() => requestAnimationFrame(() => $('latest').classList.add('go')));
+}
+$('write').onclick = () => { $('form').hidden = !$('form').hidden; if (!$('form').hidden) $('text').focus(); };
+
+const PLACES = ['Our little home', 'A day at the beach', 'Up in the mountains'];
+let place = 0;
+function hearts(x, y) {
+  for (let i = 0; i < 6; i++) {
+    const h = document.createElement('span'); h.className = 'pop'; h.textContent = '♥';
+    h.style.cssText = `left:${x}px;top:${y}px;--x:${Math.random() * 90 - 45}px;font-size:${14 + Math.random() * 16}px`;
+    document.body.append(h); setTimeout(() => h.remove(), 1200);
+  }
+}
+$('scene').onclick = e => {
+  place = (place + 1) % PLACES.length;
+  document.querySelectorAll('.land').forEach((g, i) => { g.removeAttribute('hidden'); g.style.display = i === place ? '' : 'none'; });
+  $('place').textContent = PLACES[place];
+  hearts(e.clientX, e.clientY);
+};
+const hour = new Date().getHours();
+$('scene').classList.toggle('night', hour < 6 || hour >= 18);
+
 $('send').onclick = () => guard($('send'), async () => {
   const text = $('text').value.trim(); if (!text) return say('Write something first.');
   const at = Date.now(), json = JSON.stringify({ from: cfg.me, at, title: $('title').value.trim(), text });
   await put(`letters/${at}-${cfg.me}.json`, b64(json), new Blob([json]));
-  $('text').value = $('title').value = ''; say('Sent 💌'); await showLetters();
+  $('text').value = $('title').value = ''; say('Sent 💌'); $('form').hidden = true; hearts(innerWidth / 2, innerHeight / 2); await showLetters();
 });
 
 $('upload').onclick = () => guard($('upload'), async () => {
@@ -301,13 +377,14 @@ $('random').onclick = () => {
   f.animate([{ scale:1 }, { scale:1.12 }, { scale:1 }], { duration:900, delay:300 });
 };
 
+// counts calendar days, so it turns over at midnight
+function showDays() {
+  const t = new Date();
+  $('days').textContent = `${(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - Date.UTC(2026, 2, 31)) / 864e5} days ♥`;
+}
 async function showUs() {
-  const [since, jar, wishes, done] = await Promise.all(['since','jar','bucket','bucketdone'].map(list));
-  if (since[0]) {
-    const date = since[0].name.split('~')[1];
-    const n = Math.floor((Date.now() - new Date(date + 'T00:00')) / 864e5);
-    $('since').value = date; $('days').textContent = `${n} days ♥`;
-  }
+  showDays();
+  const [jar, wishes, done] = await Promise.all(['jar','bucket','bucketdone'].map(list));
   $('jarCount').textContent = `${jar.length} note${jar.length === 1 ? '' : 's'} in the jar.`;
   const ticked = new Set(done.map(f => f.name));
   $('wishes').replaceChildren(...await Promise.all(wishes.map(async f => {
@@ -322,10 +399,6 @@ async function showUs() {
     return row;
   })));
 }
-$('saveSince').onclick = () => guard($('saveSince'), async () => {
-  const d = $('since').value; if (!d || new Date(d + 'T00:00') > Date.now()) return say('Pick a date that has already happened.');
-  await putText(`since/${Date.now()}~${d}`, d); await showUs();
-});
 $('drop').onclick = () => guard($('drop'), async () => {
   const text = $('note').value.trim(); if (!text) return say('Write a little note first.');
   await putText(`jar/${Date.now()}-${cfg.me}`, text); $('note').value = ''; say('Dropped in 🫙'); await showUs();
@@ -419,7 +492,7 @@ async function welcome() {
   }
   $('party').hidden = false;
   $('enter').disabled = true;
-  $('enter').onclick = () => { $('party').hidden = true; cfg.greeted = true; if (!demo) save(cfg); play(); };
+  $('enter').onclick = () => { $('party').hidden = true; cfg.greeted = true; if (!demo) save(cfg); play(); openEnvelope(); };
   await setupMusic().catch(() => {});
   $('enter').disabled = false;
 }
