@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Our Little Place</title>
+<style>
+:root{--bg:#fbf1ee;--card:#fffdf9;--ink:#3b2430;--soft:#8a6b76;--rose:#b8365a;--line:#ecd6d3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:24px 16px 80px}
+h1,h2{font-family:Georgia,serif;font-weight:500;margin:0 0 8px}
+h1{font-size:2rem;text-align:center}
+p.sub{text-align:center;color:var(--soft);margin:0 0 20px}
+[hidden]{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:.85rem;color:var(--soft);margin:10px 0 4px}
+input,textarea{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea{min-height:160px;font-family:Georgia,serif;resize:vertical}
+button{font:inherit;border:1px solid var(--rose);background:var(--rose);color:#fff;border-radius:999px;padding:10px 18px;cursor:pointer;margin-top:12px}
+button.ghost{background:transparent;color:var(--rose)}
+button:disabled{opacity:.5}
+nav{display:flex;gap:8px;justify-content:center;margin-bottom:18px}
+nav button{margin:0}
+.env{cursor:pointer;width:100%;text-align:left;color:var(--ink);background:var(--card);border-color:var(--line);border-radius:14px;margin:0 0 12px;padding:16px;overflow-wrap:anywhere}
+.env small{display:block;color:var(--soft)}
+.env .body{font-family:Georgia,serif;white-space:pre-wrap;margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+figure{margin:0;background:#fff;padding:8px 8px 10px;box-shadow:0 3px 12px #3b24301f;transform:rotate(-1.5deg)}
+figure:nth-child(even){transform:rotate(1.5deg)}
+figure img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:var(--line)}
+figcaption{font:italic .9rem Georgia,serif;text-align:center;margin-top:6px;overflow-wrap:anywhere}
+#msg{position:fixed;left:16px;right:16px;bottom:16px;max-width:600px;margin:auto;background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px}
+#party{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:2;overflow:hidden}
+.heart{position:absolute;bottom:-40px;color:var(--rose);animation:up linear infinite}
+@keyframes up{to{transform:translateY(-110vh) rotate(40deg)}}
+@media (prefers-reduced-motion:reduce){.heart{display:none}}
+</style>
+</head>
+<body>
+<div id="party" hidden>
+  <h1 id="partyTitle"></h1>
+  <p class="sub">I made us a little place. There's something waiting for you inside.</p>
+  <button id="enter">Open it ♥</button>
+</div>
+<main>
+  <h1>Our Little Place</h1>
+  <p class="sub" id="hello">Letters and photos, just for two.</p>
+
+  <section id="setup" class="card" hidden>
+    <h2>Set it up (once)</h2>
+    <label for="you">Your name</label><input id="you">
+    <label for="her">Her name</label><input id="her">
+    <label for="repo">Private data repo (username/repo)</label><input id="repo" placeholder="yourname/our-memories" autocapitalize="off">
+    <label for="token">GitHub token</label><input id="token" type="password" autocomplete="off">
+    <button id="connect">Connect</button>
+    <button id="preview" class="ghost">Just preview (nothing is saved)</button>
+  </section>
+
+  <div id="app" hidden>
+    <nav>
+      <button data-tab="letters">Letters</button>
+      <button data-tab="photos" class="ghost">Photos</button>
+      <button data-tab="more" class="ghost">⚙</button>
+    </nav>
+
+    <section id="letters">
+      <div class="card">
+        <h2 id="writeTo"></h2>
+        <label for="title">Title</label><input id="title" maxlength="80" placeholder="Open this first">
+        <label for="text">Letter</label><textarea id="text"></textarea>
+        <button id="send">Seal and send</button>
+      </div>
+      <div id="list"></div>
+    </section>
+
+    <section id="photos" hidden>
+      <div class="card">
+        <h2>Add a memory</h2>
+        <label for="file">Photo</label><input id="file" type="file" accept="image/*">
+        <label for="cap">Caption</label><input id="cap" maxlength="50" placeholder="that day when...">
+        <button id="upload">Pin it</button>
+      </div>
+      <button id="random" class="ghost" style="margin:0 0 14px">Surprise me with a memory</button>
+      <div class="grid" id="wall"></div>
+    </section>
+
+    <section id="more" class="card" hidden>
+      <h2>Link for her</h2>
+      <p>This link signs her in with no setup. It contains a key to your data repo, so send it only to her.</p>
+      <label for="herToken">Her token (a second one is best; blank uses yours)</label><input id="herToken" type="password" autocomplete="off">
+      <button id="copy">Copy her link</button>
+      <input id="link" readonly hidden>
+      <br><button id="logout" class="ghost">Sign out on this device</button>
+    </section>
+  </div>
+</main>
+<div id="msg" role="status" hidden></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const KEY = 'ourplace';
+let cfg = null, demo = false, mem = {};
+
+const say = t => { $('msg').textContent = t; $('msg').hidden = false; clearTimeout(say.t); say.t = setTimeout(() => $('msg').hidden = true, 5000); };
+const save = c => { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch {} };
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+
+// UTF-8 safe base64
+const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+const unb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
+const urlsafe = s => b64(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unsafeurl = s => unb64(s.replace(/-/g,'+').replace(/_/g,'/'));
+
+async function gh(path, opts = {}, raw = false) {
+  const r = await fetch(`https://api.github.com/repos/${cfg.repo}${path}`, {
+    ...opts, cache: 'no-store',
+    headers: { Authorization: `Bearer ${cfg.token}`, Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json' }
+  });
+  if (r.status === 404 && !opts.method && path) return null;
+  if (!r.ok) throw new Error(r.status === 401 ? 'The token is wrong or expired.' : `GitHub said ${r.status}. Check the repo name and token permissions.`);
+  return raw ? r.blob() : r.json();
+}
+async function list(dir) {
+  if (demo) return Object.keys(mem).filter(k => k.startsWith(dir + '/')).map(k => ({ name: k.slice(dir.length + 1), path: k })).sort((a,b) => b.name.localeCompare(a.name));
+  const files = await gh(`/contents/${dir}`) || [];
+  return files.sort((a,b) => b.name.localeCompare(a.name));
+}
+const read = path => demo ? Promise.resolve(mem[path]) : gh(`/contents/${path}`, {}, true);
+async function put(path, content64, blob) {
+  if (demo) { mem[path] = blob; return; }
+  await gh(`/contents/${path}`, { method: 'PUT', body: JSON.stringify({ message: 'a new memory', content: content64 }) });
+}
+
+const name = who => who === 'a' ? cfg.you : cfg.her;
+const other = () => cfg.me === 'a' ? 'b' : 'a';
+const when = ts => new Date(+ts).toLocaleDateString(undefined, { day:'numeric', month:'short', year:'numeric' });
+
+async function showLetters() {
+  const files = (await list('letters')).filter(f => f.name.endsWith('.json'));
+  const letters = await Promise.all(files.map(async f => JSON.parse(await (await read(f.path)).text())));
+  $('list').replaceChildren(...letters.map(l => {
+    const b = document.createElement('button'); b.className = 'env';
+    const head = document.createElement('strong'); head.textContent = `💌 ${l.title || 'A letter'}`;
+    const meta = document.createElement('small'); meta.textContent = `From ${name(l.from)} · ${when(l.at)}`;
+    const body = document.createElement('div'); body.className = 'body'; body.textContent = l.text; body.hidden = true;
+    b.append(head, meta, body); b.onclick = () => body.hidden = !body.hidden;
+    return b;
+  }));
+  if (!letters.length) $('list').textContent = 'No letters yet. Write the first one.';
+}
+
+async function showPhotos() {
+  const files = (await list('photos')).filter(f => f.name.endsWith('.jpg'));
+  const figs = await Promise.all(files.map(async f => {
+    const [at, from, cap] = f.name.replace('.jpg','').split('~');
+    const fig = document.createElement('figure');
+    const img = document.createElement('img'); img.src = URL.createObjectURL(await read(f.path));
+    const c = document.createElement('figcaption'); c.textContent = `${cap ? unsafeurl(cap) + ' · ' : ''}${name(from)}`;
+    img.alt = c.textContent; fig.append(img, c); return fig;
+  }));
+  $('wall').replaceChildren(...figs);
+}
+
+// shrink to max 1600px so uploads are quick and the repo stays small
+async function shrink(file) {
+  const img = new Image(); img.src = URL.createObjectURL(file); await img.decode();
+  const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k;
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return new Promise(res => c.toBlob(res, 'image/jpeg', .82));
+}
+const blob64 = blob => new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result.split(',')[1]); r.readAsDataURL(blob); });
+
+async function guard(btn, fn) {
+  btn.disabled = true;
+  try { await fn(); } catch (e) { say(e.message || 'Something went wrong.'); }
+  btn.disabled = false;
+}
+
+$('send').onclick = () => guard($('send'), async () => {
+  const text = $('text').value.trim(); if (!text) return say('Write something first.');
+  const at = Date.now(), json = JSON.stringify({ from: cfg.me, at, title: $('title').value.trim(), text });
+  await put(`letters/${at}-${cfg.me}.json`, b64(json), new Blob([json]));
+  $('text').value = $('title').value = ''; say('Sent 💌'); await showLetters();
+});
+
+$('upload').onclick = () => guard($('upload'), async () => {
+  const file = $('file').files[0]; if (!file) return say('Pick a photo first.');
+  let blob; try { blob = await shrink(file); } catch { throw new Error("This photo format won't open here. Try a JPG, or a screenshot of it."); }
+  let cap = $('cap').value.trim(); while (new TextEncoder().encode(cap).length > 150) cap = cap.slice(0, -1);
+  await put(`photos/${Date.now()}~${cfg.me}~${urlsafe(cap)}.jpg`, await blob64(blob), blob);
+  $('file').value = $('cap').value = ''; say('Pinned 📸'); await showPhotos();
+});
+
+$('random').onclick = () => {
+  const figs = [...$('wall').children]; if (!figs.length) return say('Add a photo first.');
+  const f = figs[Math.random() * figs.length | 0]; f.scrollIntoView({ behavior:'smooth', block:'center' });
+  f.animate([{ scale:1 }, { scale:1.12 }, { scale:1 }], { duration:900, delay:300 });
+};
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('ghost', x !== b));
+  ['letters','photos','more'].forEach(id => $(id).hidden = id !== b.dataset.tab);
+  if (b.dataset.tab === 'letters') showLetters().catch(e => say(e.message));
+  if (b.dataset.tab === 'photos') showPhotos().catch(e => say(e.message));
+});
+
+async function start() {
+  $('setup').hidden = true; $('app').hidden = false;
+  $('hello').textContent = `${cfg.you} ♥ ${cfg.her}`;
+  $('writeTo').textContent = `Write to ${name(other())}`;
+  document.querySelector('[data-tab=more]').hidden = cfg.me !== 'a';
+  await showLetters();
+}
+
+async function checkRepo() {
+  const repo = await gh('');
+  if (!repo.private) throw new Error('That repo is public. Make it private first so nobody else can read your letters.');
+}
+
+$('connect').onclick = () => guard($('connect'), async () => {
+  const c = { me:'a', you:$('you').value.trim(), her:$('her').value.trim(), repo:$('repo').value.trim(), token:$('token').value.trim() };
+  if (Object.values(c).some(v => !v)) return say('Fill in all four boxes.');
+  cfg = c; await checkRepo(); save(cfg); await start();
+});
+$('preview').onclick = () => { demo = true; cfg = { me:'a', you:$('you').value.trim() || 'Me', her:$('her').value.trim() || 'You' }; start(); };
+
+$('copy').onclick = async () => {
+  if (demo) return say('Connect your repo first. Preview mode has no link.');
+  const data = { ...cfg, me:'b', token: $('herToken').value.trim() || cfg.token };
+  const url = location.href.split('#')[0] + '#k=' + urlsafe(JSON.stringify(data));
+  $('link').value = url; $('link').hidden = false;
+  try { await navigator.clipboard.writeText(url); say('Copied. Send it only to her.'); } catch { $('link').select(); say('Copy the link from the box.'); }
+};
+$('logout').onclick = () => { try { localStorage.removeItem(KEY); } catch {} location.reload(); };
+
+function party() {
+  $('partyTitle').textContent = `Happy birthday, ${cfg.her} 🎂`;
+  for (let i = 0; i < 24; i++) {
+    const h = document.createElement('span'); h.className = 'heart'; h.textContent = '♥';
+    h.style.cssText = `left:${Math.random()*100}%;font-size:${14+Math.random()*24}px;animation-duration:${4+Math.random()*5}s;animation-delay:${Math.random()*4}s`;
+    $('party').append(h);
+  }
+  $('party').hidden = false;
+  $('enter').onclick = () => { $('party').hidden = true; cfg.greeted = true; save(cfg); };
+}
+
+(async function () {
+  const m = location.hash.match(/^#k=([\w-]+)/);
+  if (m) {
+    try { const c = JSON.parse(unsafeurl(m[1])); const old = load(); c.greeted = old?.greeted; save(c); cfg = c; } catch { say('That link is broken. Ask for a new one.'); }
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  cfg = cfg || load();
+  if (!cfg) { $('setup').hidden = false; return; }
+  if (cfg.me === 'b' && !cfg.greeted) party();
+  try { await start(); } catch (e) { say(e.message); }
+})();
+</script>
+</body>
+</html>
